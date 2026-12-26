@@ -14,7 +14,7 @@ import (
 
 // Engine is what the validator can do, compared with the minEngine of the
 // checks. The application passes it to the updater as updater.Config.Engine.
-const Engine = "1.2"
+const Engine = "1.3"
 
 // application is the kind of documents this package is for.
 const application = updater.ApplicationInvoice

@@ -10,8 +10,8 @@ github.com/russellhaering/goxmldsig v1.6.1 h1:SB7R5ttvrGIDB2juJAK/i7DQ2Ivr7agG+o
 github.com/russellhaering/goxmldsig v1.6.1/go.mod h1:haZkRcLs9W/Xp989fIjP3BrTdbFQveRF0QNZSYoH09w=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
-github.com/tim-riep/go-invoice-checker-updater v0.1.0 h1:AE3sbceKmpBqj2kspyI1/jQ/eYHF6cfJPQNXPcBtsL4=
-github.com/tim-riep/go-invoice-checker-updater v0.1.0/go.mod h1:EdFxnmMXfnSIy5Y0EeR85hCBdGo1ISTn7XjFYNdxm3g=
+github.com/tim-riep/go-invoice-checker-updater v0.2.0 h1:FCrWvXK/hzcJpWHR6uxGyLdj1GWR94Dd75mAJ8UpdmE=
+github.com/tim-riep/go-invoice-checker-updater v0.2.0/go.mod h1:EdFxnmMXfnSIy5Y0EeR85hCBdGo1ISTn7XjFYNdxm3g=
 github.com/tim-riep/go-xslt v0.5.3 h1:HaenT+lqaBVwussl0IkZECf2yh6v9130rskfungKxKA=
 github.com/tim-riep/go-xslt v0.5.3/go.mod h1:U+4cSSK4S/Lm8z4dYTikDvqOHEj9vTIo1z72jWYP9Hc=
 golang.org/x/text v0.39.0 h1:UbZz4pLOvn600D6Oh6GGEI6VAmndrEBLv8/6BEXzyus=

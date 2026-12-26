@@ -1,10 +1,14 @@
-<?xml version="1.0" encoding="UTF-8"?><updates xmlns="urn:riep-tech:invoice-checker:updates:1" commit="6765e125f824b4d254f9c33740ea915d76f79973" issued="2026-12-26T22:20:38Z" major="3" number="0" schemaVersion="3">
+<?xml version="1.0" encoding="UTF-8"?><updates xmlns="urn:riep-tech:invoice-checker:updates:1" commit="e258b4cce07f3050db23fc824e4f5de921e765e9" issued="2026-12-26T23:21:28Z" major="4" number="0" schemaVersion="4">
   <application id="invoice">
     <name>Electronic invoices</name>
     <description>Invoices and credit notes with the semantic model of EN 16931</description>
   </application>
   <syntax application="invoice" id="cii" namespace="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" root="CrossIndustryInvoice">
     <name>UN/CEFACT Cross Industry Invoice</name>
+    <documentIdentifier path="rsm:ExchangedDocumentContext/ram:GuidelineSpecifiedDocumentContextParameter/ram:ID">
+      <namespace prefix="ram" uri="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"/>
+      <namespace prefix="rsm" uri="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"/>
+    </documentIdentifier>
     <version id="D16B">
       <schema>
         <file entry="true" path="CrossIndustryInvoice_100pD16B.xsd" sha256="b9798aafcba039d0630f0015ffae5092a1758bf924d19d97b6bf0bf9d95f22a0">
@@ -25,6 +29,9 @@
   </syntax>
   <syntax application="invoice" id="ubl-creditnote" namespace="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2" root="CreditNote">
     <name>UBL Credit Note</name>
+    <documentIdentifier path="cbc:CustomizationID">
+      <namespace prefix="cbc" uri="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"/>
+    </documentIdentifier>
     <version id="2.1">
       <schema>
         <file path="common/CCTS_CCT_SchemaModule-2.1.xsd" sha256="dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15">
@@ -75,6 +82,9 @@
   </syntax>
   <syntax application="invoice" id="ubl-invoice" namespace="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" root="Invoice">
     <name>UBL Invoice</name>
+    <documentIdentifier path="cbc:CustomizationID">
+      <namespace prefix="cbc" uri="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"/>
+    </documentIdentifier>
     <version id="2.1">
       <schema>
         <file path="common/CCTS_CCT_SchemaModule-2.1.xsd" sha256="dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15">
@@ -123,7 +133,12 @@
       <license url="https://docs.oasis-open.org/ubl/os-UBL-2.1/UBL-2.1.html"/>
     </version>
   </syntax>
-  <check application="invoice" id="en16931" minEngine="1.2">
+  <country application="invoice" code="DE">
+    <usage id="ALWAYS">
+      <check ref="en16931"/>
+    </usage>
+  </country>
+  <check application="invoice" id="en16931" minEngine="1.3">
     <name>EN 16931</name>
     <description>Validation artefacts of CEN/TC 434 for the core invoice of EN 16931 in UBL and CII</description>
     <identifier type="CORE">urn:cen.eu:en16931:2017</identifier>
@@ -218,7 +233,7 @@
       <license spdx="EUPL-1.2" url="https://raw.githubusercontent.com/ConnectingEurope/eInvoicing-EN16931/6e35e0ab8b09eb183f7d84b282e24ef95f9f5715/LICENSE.txt"/>
     </version>
   </check>
-  <check application="invoice" id="xrechnung" minEngine="1.2">
+  <check application="invoice" id="xrechnung" minEngine="1.3">
     <name>XRechnung</name>
     <description>Schematron rules of KoSIT for XRechnung, its extension and XRechnung CVD, on top of EN 16931</description>
     <identifier type="CIUS">urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</identifier>
@@ -306,4 +321,4 @@
       <license spdx="Apache-2.0" url="https://raw.githubusercontent.com/itplr-kosit/xrechnung-schematron/217c6cbf8ac9a99d780cefb4f044b2c2778d4744/LICENSE"/>
     </version>
   </check>
-<ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#"><ds:SignedInfo><ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/><ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256"/><ds:Reference URI=""><ds:Transforms><ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/><ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/></ds:Transforms><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/><ds:DigestValue>BM6HV4cuquzUmqY7oxoEg+07d0ttv2/g6PpTvSqEbqY=</ds:DigestValue></ds:Reference></ds:SignedInfo><ds:SignatureValue>tCugjPlJN3yfI28yH0jZ0YeZ9HKIBbnHiPxyDa+hCun9ygUxityw2IBw/HxbOzDbb8Ld3kMpKXyWHsieP+P0pA==</ds:SignatureValue><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIICeTCCAh+gAwIBAgIQVN2o9eX3rOWnPNvNkBwsrDAKBggqhkjOPQQDAjBXMSAwHgYDVQQKExdpbnZvaWNlLWNoZWNrZXItdXBkYXRlczEzMDEGA1UEAxMqaW52b2ljZS1jaGVja2VyIEludGVybWVkaWF0ZSBDQSAyMDI2LTEyLTI2MB4XDTI2MTIyNjIxMDkwNloXDTI3MDMyNjIxMDkwNlowVzEgMB4GA1UEChMXaW52b2ljZS1jaGVja2VyLXVwZGF0ZXMxMzAxBgNVBAMTKmludm9pY2UtY2hlY2tlciBSZWxlYXNlIFNpZ25pbmcgMjAyNi0xMi0yNjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABMPLSEgBPtEP2D6uNMZBsrym3f5nyqAB2/sqsFJ5hOQfRAfqsLx+tdtUU4wTTHFBdfpTif/TSk23T94TcFrEXbujgcwwgckwDgYDVR0PAQH/BAQDAgeAMBMGA1UdJQQMMAoGCCsGAQUFBwMDMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUmCslFmHSim05Aa6H60qvzaenrFMwcwYDVR0fBGwwajBooGagZIZiaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3RpbS1yaWVwL2ludm9pY2UtY2hlY2tlci11cGRhdGVzL21haW4vY2VydHMvY3JsL2ludGVybWVkaWF0ZS5jcmwwCgYIKoZIzj0EAwIDSAAwRQIgZvCRdGzqPnYMPr7rcaIMlg7qCoLks3UztOF5a0BmaqsCIQDgl0j/YXH/qLjKW4CuB8pxUTlUnnMPmg7ERlwKsWNh3Q==</ds:X509Certificate><ds:X509Certificate>MIICbjCCAhSgAwIBAgIQavCZHe72EFqtbSRvssxEfTAKBggqhkjOPQQDAjBEMSAwHgYDVQQKExdpbnZvaWNlLWNoZWNrZXItdXBkYXRlczEgMB4GA1UEAxMXaW52b2ljZS1jaGVja2VyIFJvb3QgQ0EwHhcNMjYxMjI2MjEwODQyWhcNMjkxMjI2MjEwODQyWjBXMSAwHgYDVQQKExdpbnZvaWNlLWNoZWNrZXItdXBkYXRlczEzMDEGA1UEAxMqaW52b2ljZS1jaGVja2VyIEludGVybWVkaWF0ZSBDQSAyMDI2LTEyLTI2MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEXCvbHbMwjKuvbf+yf3bUfvr/whDNbYrCfcCiuS0d14NPhT2dLVdwsvttI/5BGYMVYeFBU9iQCDh6yZQYRhOX8qOB1DCB0TAOBgNVHQ8BAf8EBAMCAQYwEgYDVR0TAQH/BAgwBgEB/wIBADAdBgNVHQ4EFgQUmCslFmHSim05Aa6H60qvzaenrFMwHwYDVR0jBBgwFoAUT8rHHw073jGLBfRnvlymKY86rJQwawYDVR0fBGQwYjBgoF6gXIZaaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3RpbS1yaWVwL2ludm9pY2UtY2hlY2tlci11cGRhdGVzL21haW4vY2VydHMvY3JsL3Jvb3QuY3JsMAoGCCqGSM49BAMCA0gAMEUCIC5A7sffSOtJrPp1nJFqFikTdC1QGTi7vwFYTh0s9rVwAiEAloS3iUR4OG2lLnn9w1hQcDtYwxaQL67vaoOTmDtpnbg=</ds:X509Certificate></ds:X509Data></ds:KeyInfo></ds:Signature></updates>
+<ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#"><ds:SignedInfo><ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/><ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256"/><ds:Reference URI=""><ds:Transforms><ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/><ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/></ds:Transforms><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/><ds:DigestValue>lkWh7Ny/JJsMMgubNlDAZC3TGv2jhK6bldBTTRJEm4k=</ds:DigestValue></ds:Reference></ds:SignedInfo><ds:SignatureValue>q+E62AiecfwQQ3MlgEx/dcxMrn379tkSwPHUb8VrWEuDk6kiklcvssFwwkrHy8F2mSz+uytR1wfTlHBoTdLycA==</ds:SignatureValue><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIICeTCCAh+gAwIBAgIQVN2o9eX3rOWnPNvNkBwsrDAKBggqhkjOPQQDAjBXMSAwHgYDVQQKExdpbnZvaWNlLWNoZWNrZXItdXBkYXRlczEzMDEGA1UEAxMqaW52b2ljZS1jaGVja2VyIEludGVybWVkaWF0ZSBDQSAyMDI2LTEyLTI2MB4XDTI2MTIyNjIxMDkwNloXDTI3MDMyNjIxMDkwNlowVzEgMB4GA1UEChMXaW52b2ljZS1jaGVja2VyLXVwZGF0ZXMxMzAxBgNVBAMTKmludm9pY2UtY2hlY2tlciBSZWxlYXNlIFNpZ25pbmcgMjAyNi0xMi0yNjBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABMPLSEgBPtEP2D6uNMZBsrym3f5nyqAB2/sqsFJ5hOQfRAfqsLx+tdtUU4wTTHFBdfpTif/TSk23T94TcFrEXbujgcwwgckwDgYDVR0PAQH/BAQDAgeAMBMGA1UdJQQMMAoGCCsGAQUFBwMDMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUmCslFmHSim05Aa6H60qvzaenrFMwcwYDVR0fBGwwajBooGagZIZiaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3RpbS1yaWVwL2ludm9pY2UtY2hlY2tlci11cGRhdGVzL21haW4vY2VydHMvY3JsL2ludGVybWVkaWF0ZS5jcmwwCgYIKoZIzj0EAwIDSAAwRQIgZvCRdGzqPnYMPr7rcaIMlg7qCoLks3UztOF5a0BmaqsCIQDgl0j/YXH/qLjKW4CuB8pxUTlUnnMPmg7ERlwKsWNh3Q==</ds:X509Certificate><ds:X509Certificate>MIICbjCCAhSgAwIBAgIQavCZHe72EFqtbSRvssxEfTAKBggqhkjOPQQDAjBEMSAwHgYDVQQKExdpbnZvaWNlLWNoZWNrZXItdXBkYXRlczEgMB4GA1UEAxMXaW52b2ljZS1jaGVja2VyIFJvb3QgQ0EwHhcNMjYxMjI2MjEwODQyWhcNMjkxMjI2MjEwODQyWjBXMSAwHgYDVQQKExdpbnZvaWNlLWNoZWNrZXItdXBkYXRlczEzMDEGA1UEAxMqaW52b2ljZS1jaGVja2VyIEludGVybWVkaWF0ZSBDQSAyMDI2LTEyLTI2MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEXCvbHbMwjKuvbf+yf3bUfvr/whDNbYrCfcCiuS0d14NPhT2dLVdwsvttI/5BGYMVYeFBU9iQCDh6yZQYRhOX8qOB1DCB0TAOBgNVHQ8BAf8EBAMCAQYwEgYDVR0TAQH/BAgwBgEB/wIBADAdBgNVHQ4EFgQUmCslFmHSim05Aa6H60qvzaenrFMwHwYDVR0jBBgwFoAUT8rHHw073jGLBfRnvlymKY86rJQwawYDVR0fBGQwYjBgoF6gXIZaaHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL3RpbS1yaWVwL2ludm9pY2UtY2hlY2tlci11cGRhdGVzL21haW4vY2VydHMvY3JsL3Jvb3QuY3JsMAoGCCqGSM49BAMCA0gAMEUCIC5A7sffSOtJrPp1nJFqFikTdC1QGTi7vwFYTh0s9rVwAiEAloS3iUR4OG2lLnn9w1hQcDtYwxaQL67vaoOTmDtpnbg=</ds:X509Certificate></ds:X509Data></ds:KeyInfo></ds:Signature></updates>

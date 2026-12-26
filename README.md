@@ -27,7 +27,7 @@ requests of its own.
 ## Syntax
 
 A syntax is recognised by the namespace and the name of the root element. The
-definitions come from the signed release; in v3.0 these are:
+definitions come from the signed release; in v4.0 these are:
 
 | Syntax | Root element | Namespace |
 |---|---|---|
@@ -48,7 +48,7 @@ Files and addresses that a document names, for example in a DTD, are never read.
 
 ## Tests
 
-`go test ./...` needs no network. `testdata/release-v3.0.xml` is the published
+`go test ./...` needs no network. `testdata/release-v4.0.xml` is the published
 release file, so the tests go through its real signature.
 
 ## License

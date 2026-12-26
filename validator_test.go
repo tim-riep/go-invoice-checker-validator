@@ -21,9 +21,9 @@ const (
 	nsCII        = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"
 )
 
-// signedRelease is the published release v3.0, with its signature.
+// signedRelease is the published release v4.0, with its signature.
 //
-//go:embed testdata/release-v3.0.xml
+//go:embed testdata/release-v4.0.xml
 var signedRelease []byte
 
 type memStore map[string][]byte

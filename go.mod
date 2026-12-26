@@ -5,7 +5,7 @@ go 1.26.0
 toolchain go1.27.5
 
 require (
-	github.com/tim-riep/go-invoice-checker-updater v0.1.0
+	github.com/tim-riep/go-invoice-checker-updater v0.2.0
 	github.com/tim-riep/go-xslt v0.5.3
 )
 

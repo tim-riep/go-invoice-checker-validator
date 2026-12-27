@@ -13,6 +13,7 @@ import (
 	"unicode/utf16"
 
 	updater "github.com/tim-riep/go-invoice-checker-updater"
+	"github.com/tim-riep/go-xslt/engine"
 )
 
 const (
@@ -26,16 +27,19 @@ const (
 //go:embed testdata/release-v4.0.xml
 var signedRelease []byte
 
-type memStore map[string][]byte
+type memStore struct{ m sync.Map }
 
-func (s memStore) Load(_ context.Context, key string) ([]byte, error) {
-	if data, ok := s[key]; ok {
-		return data, nil
+func (s *memStore) Load(_ context.Context, key string) ([]byte, error) {
+	if data, ok := s.m.Load(key); ok {
+		return data.([]byte), nil
 	}
 	return nil, fs.ErrNotExist
 }
 
-func (s memStore) Save(context.Context, string, []byte) error { return errors.New("read only") }
+func (s *memStore) Save(_ context.Context, key string, data []byte) error {
+	s.m.Store(key, data)
+	return nil
+}
 
 type noWeb struct{}
 
@@ -43,12 +47,19 @@ func (noWeb) RoundTrip(r *http.Request) (*http.Response, error) {
 	return nil, errors.New("unexpected request: " + r.URL.String())
 }
 
-// newValidator has a real updater without a network.
-func newValidator(t *testing.T, store memStore) *Validator {
+// today is the day of the tests. EN 16931 1.3.17 is in force since 2026-11-15,
+// XRechnung 2.6.0 since 2026-08-31.
+var today = time.Date(2026, 12, 27, 12, 0, 0, 0, time.UTC)
+
+// newValidator has a real updater with a release, if it is not nil.
+func newValidator(t *testing.T, release []byte, web http.RoundTripper) *Validator {
 	t.Helper()
-	u, err := updater.New(updater.Config{Store: store, Engine: Engine,
-		HTTPClient: &http.Client{Transport: noWeb{}},
-		Now:        func() time.Time { return time.Date(2026, 12, 27, 0, 0, 0, 0, time.UTC) }})
+	store := &memStore{}
+	if release != nil {
+		store.m.Store("release/"+updater.DefaultRepository, release)
+	}
+	now := func() time.Time { return today }
+	u, err := updater.New(updater.Config{Store: store, Engine: Engine, HTTPClient: &http.Client{Transport: web}, Now: now})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,12 +67,11 @@ func newValidator(t *testing.T, store memStore) *Validator {
 	if err != nil {
 		t.Fatal(err)
 	}
+	v.now = now
 	return v
 }
 
-func withRelease(t *testing.T) *Validator {
-	return newValidator(t, memStore{"release/" + updater.DefaultRepository: signedRelease})
-}
+func withRelease(t *testing.T) *Validator { return newValidator(t, signedRelease, noWeb{}) }
 
 func utf16LE(s string) string {
 	b := []byte{0xff, 0xfe}
@@ -126,7 +136,7 @@ func TestMalformed(t *testing.T) {
 		"no XML":            {"%PDF-1.7", 1},
 		"cut off":           {`<Invoice xmlns="` + nsInvoice + `">`, 0},
 		"broken after root": {"<Invoice xmlns='" + nsInvoice + "'>\n<a></b></Invoice>", 2},
-		"two roots":         {"<Invoice xmlns='" + nsInvoice + "'/><a/>", 0},
+		"two roots":         {"<Invoice xmlns='" + nsInvoice + "'/><a/>", 1},
 		"file entity": {`<!DOCTYPE Invoice [<!ENTITY e SYSTEM "file:///etc/hostname">]>` +
 			`<Invoice xmlns="` + nsInvoice + `">&e;</Invoice>`, 1},
 	} {
@@ -146,26 +156,35 @@ func TestMalformed(t *testing.T) {
 // Documents of other applications are no invoices, even if the release knows
 // their syntax.
 func TestOtherApplication(t *testing.T) {
-	r := &updater.Release{SchemaVersion: 3, Syntaxes: []updater.Syntax{
+	r := &updater.Release{SchemaVersion: 4, Syntaxes: []updater.Syntax{
 		{ID: "order", Application: "order", Namespace: "urn:order", Root: "Order"},
 		{ID: "bill", Application: "invoice", Namespace: "urn:bill", Root: "Bill"},
 	}}
-	if s, err := syntaxOf(r, name{"urn:bill", "Bill"}); err != nil || s.ID != "bill" {
+	if s, err := syntaxOf(r, rootOf(t, `<Bill xmlns="urn:bill"/>`)); err != nil || s.ID != "bill" {
 		t.Errorf("got %v, %v", s, err)
 	}
 	var unknown *UnknownSyntaxError
-	if s, err := syntaxOf(r, name{"urn:order", "Order"}); !errors.As(err, &unknown) {
+	if s, err := syntaxOf(r, rootOf(t, `<Order xmlns="urn:order"/>`)); !errors.As(err, &unknown) {
 		t.Errorf("got %v, %v", s, err)
 	}
 }
 
+func rootOf(t *testing.T, doc string) engine.Node {
+	t.Helper()
+	_, root, err := parse([]byte(doc))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
 func TestNoRelease(t *testing.T) {
-	v := newValidator(t, memStore{})
+	v := newValidator(t, nil, noWeb{})
 	if _, err := v.Syntax(t.Context(), []byte(`<Invoice xmlns="`+nsInvoice+`"/>`)); !errors.Is(err, updater.ErrNoRelease) {
 		t.Errorf("got %v", err)
 	}
 	changed := strings.Replace(string(signedRelease), nsInvoice, "urn:forged", 1)
-	v = newValidator(t, memStore{"release/" + updater.DefaultRepository: []byte(changed)})
+	v = newValidator(t, []byte(changed), noWeb{})
 	if s, err := v.Syntax(t.Context(), []byte(`<Invoice xmlns="urn:forged"/>`)); err == nil {
 		t.Errorf("used a changed release: %v", s)
 	}

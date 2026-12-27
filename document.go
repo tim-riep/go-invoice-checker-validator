@@ -2,14 +2,12 @@ package validator
 
 import (
 	"fmt"
+	"slices"
 	"strings"
-	"sync"
 
+	updater "github.com/tim-riep/go-invoice-checker-updater"
 	"github.com/tim-riep/go-xslt/engine"
 )
-
-// name is the expanded name of an element.
-type name struct{ namespace, local string }
 
 // MalformedError means that a document is not well-formed XML.
 type MalformedError struct {
@@ -24,41 +22,19 @@ func (e *MalformedError) Error() string {
 	return fmt.Sprintf("not well-formed XML: line %d, column %d: %s", e.Line, e.Col, e.Message)
 }
 
-// rootStylesheet returns the name of the root element and its namespace. The
-// name comes first because it cannot contain a line feed.
-const rootStylesheet = `<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
-  <xsl:output method="text"/>
-  <xsl:template match="/*">
-    <xsl:value-of select="local-name(), namespace-uri()" separator="&#10;"/>
-  </xsl:template>
-</xsl:stylesheet>`
-
-var compiledRoot = sync.OnceValues(func() (*engine.Stylesheet, error) {
-	s, diags := engine.Compile(engine.Request{Stylesheet: rootStylesheet})
-	if s == nil {
-		return nil, fmt.Errorf("compile stylesheet: %s", firstError(diags).Message)
-	}
-	return s, nil
-})
-
-// rootOf returns the name of the root element. The document cannot make the
-// parser read files or use the network, because it gets no BaseDir.
-func rootOf(document []byte) (name, error) {
+// parse reads a document and returns it with its root element. The document
+// cannot make the parser read files or use the network, because it gets no
+// BaseDir.
+func parse(document []byte) (*engine.Document, engine.Node, error) {
 	doc, diags := engine.ParseDocument(engine.DocumentRequest{Source: string(document)})
 	if doc == nil {
 		d := firstError(diags)
-		return name{}, &MalformedError{d.Line, d.Col, strings.TrimPrefix(d.Message, "source: ")}
+		return nil, engine.Node{}, &MalformedError{d.Line, d.Col, strings.TrimPrefix(d.Message, "source: ")}
 	}
-	sheet, err := compiledRoot()
-	if err != nil {
-		return name{}, err
+	for root := range doc.Root().Elements() {
+		return doc, root, nil // a well-formed document has exactly one
 	}
-	r := sheet.Transform(engine.TransformRequest{Document: doc})
-	if r.HasErrors() {
-		return name{}, fmt.Errorf("read root element: %s", firstError(r.Diagnostics).Message)
-	}
-	local, namespace, _ := strings.Cut(r.Output, "\n")
-	return name{namespace, local}, nil
+	return nil, engine.Node{}, &MalformedError{Message: "no root element"}
 }
 
 func firstError(diags []engine.Diagnostic) engine.Diagnostic {
@@ -68,4 +44,34 @@ func firstError(diags []engine.Diagnostic) engine.Diagnostic {
 		}
 	}
 	return engine.Diagnostic{Message: "unknown error"}
+}
+
+// identifiers returns the different values at the place where a syntax has the
+// identifier of a document, in the order they appear and exactly as they are
+// written.
+func identifiers(root engine.Node, at *updater.DocumentIdentifier) ([]string, error) {
+	nodes := []engine.Node{root}
+	for step := range strings.SplitSeq(at.Path, "/") {
+		prefix, local, _ := strings.Cut(step, ":")
+		i := slices.IndexFunc(at.Namespaces, func(b updater.NamespaceBinding) bool { return b.Prefix == prefix })
+		if i < 0 || local == "" {
+			return nil, fmt.Errorf("the release has an identifier path that cannot be read: %q", at.Path)
+		}
+		var next []engine.Node
+		for _, n := range nodes {
+			for e := range n.Elements() {
+				if e.Is(at.Namespaces[i].URI, local) {
+					next = append(next, e)
+				}
+			}
+		}
+		nodes = next
+	}
+	var out []string
+	for _, n := range nodes {
+		if v := n.Value(); !slices.Contains(out, v) {
+			out = append(out, v)
+		}
+	}
+	return out, nil
 }
